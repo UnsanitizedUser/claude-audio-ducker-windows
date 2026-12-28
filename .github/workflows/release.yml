@@ -1,17 +1,17 @@
 name: Release
 
+# Releases are immutable once published, so the files have to be attached while the release is still a draft.
 on:
-  release:
-    types: [published]   # releases and pre-releases
+  push:
+    tags: ['v*']
 
 permissions:
-  contents: write      # upload the release files
+  contents: write      # create the draft release with its files
   id-token: write      # sign the build provenance
   attestations: write  # store the build provenance
 
 jobs:
   release:
-    if: startsWith(github.event.release.tag_name, 'v')
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,9 +41,18 @@ jobs:
             src/ClaudeAudioDucker/obj/setup-payloads/x64/ClaudeAudioDucker.exe
             src/ClaudeAudioDucker/obj/setup-payloads/arm64/ClaudeAudioDucker.exe
 
-      - name: Upload release files
+      # Publishing stays a manual step: add the notes to the draft, then publish it.
+      - name: Create draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        # --clobber lets a re-run replace files from a partial upload.
-        run: gh release upload "$GITHUB_REF_NAME" dist/release/* --clobber
+        run: |
+          # A re-run finds the draft of the earlier attempt and replaces its files.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/release/* --clobber
+          else
+            flags=(--draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes)
+            # v1.2.3-rc.1 and the like are pre-releases.
+            [[ "$GITHUB_REF_NAME" == *-* ]] && flags+=(--prerelease)
+            gh release create "$GITHUB_REF_NAME" dist/release/* "${flags[@]}"
+          fi
