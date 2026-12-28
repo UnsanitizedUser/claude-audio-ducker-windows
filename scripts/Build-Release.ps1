@@ -1,6 +1,9 @@
 [CmdletBinding()]
 param(
-    [string] $OutputDirectory
+    [string] $OutputDirectory,
+    # Tag of the GitHub release; the install script then downloads exactly this release.
+    [ValidatePattern('^(v[0-9A-Za-z.+-]+)?$')]
+    [string] $ReleaseTag
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,6 +37,20 @@ Copy-Item -LiteralPath (Join-Path $setupBuild 'ClaudeAudioDuckerSetup.exe') -Des
 foreach ($name in 'Install-ClaudeAudioDucker.ps1', 'Install-ClaudeAudioDucker.cmd') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $output $name) -Force
 }
+
+# Pin the released install script to the setup built above.
+$installScript = Join-Path $output 'Install-ClaudeAudioDucker.ps1'
+$source = [IO.File]::ReadAllText($installScript)
+$hashLine = "`$expectedHash = ''"
+if (-not $source.Contains($hashLine)) { throw 'The install script has no line for the setup checksum.' }
+$hash = (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+$source = $source.Replace($hashLine, "`$expectedHash = '$hash'")
+if ($ReleaseTag) {
+    $latest = '/releases/latest/download/'
+    if (-not $source.Contains($latest)) { throw 'The install script has no download URL to pin.' }
+    $source = $source.Replace($latest, "/releases/download/$ReleaseTag/")
+}
+[IO.File]::WriteAllText($installScript, $source)
 
 $checksums = @(
     @{ Path = $setup; Name = 'ClaudeAudioDuckerSetup.exe' }

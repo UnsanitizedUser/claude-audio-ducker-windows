@@ -20,10 +20,12 @@ The app sits in the notification area next to the clock. Right-click its icon to
 
 - switch on the beta option to also lower the volume while Claude reads aloud
 - change how much the volume is lowered
-- start it with Windows
+- start it with Windows (under **Settings**)
 - exit it
 
-To update, exit the app and run the new setup.
+To update, choose **About > Check for updates** in the menu. The app also checks GitHub once a day, which you can
+switch off in the settings. It only installs after you agree (you can read the release on GitHub first), and only a setup that passes the same
+build provenance check as described below.
 To uninstall, exit it and remove it in **Windows Settings > Apps**.
 
 ## Is the EXE really built from this code?

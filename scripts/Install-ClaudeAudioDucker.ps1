@@ -5,6 +5,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# Build-Release.ps1 fills in the released copy. The copy in the repository checks no checksum.
+$releaseUri = 'https://github.com/UnsanitizedUser/claude-audio-ducker-windows/releases/latest/download/ClaudeAudioDuckerSetup.exe'
+$expectedHash = ''
 $setupName = 'ClaudeAudioDuckerSetup.exe'
 $localSetup = Join-Path $PSScriptRoot $setupName
 $work = Join-Path ([IO.Path]::GetTempPath()) ('ClaudeAudioDucker-' + [guid]::NewGuid().ToString('N'))
@@ -16,7 +19,7 @@ try {
         $setup = $localSetup
     } else {
         if (-not $SetupUri) {
-            $SetupUri = 'https://github.com/UnsanitizedUser/claude-audio-ducker-windows/releases/latest/download/ClaudeAudioDuckerSetup.exe'
+            $SetupUri = $releaseUri
         }
         if (-not $SetupUri.IsAbsoluteUri -or $SetupUri.Scheme -ne 'https') {
             throw 'The setup download must use an absolute HTTPS URL.'
@@ -30,6 +33,10 @@ try {
             [Net.ServicePointManager]::SecurityProtocol = $previousProtocol
         }
         $setup = $download
+    }
+
+    if ($expectedHash -and (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash -ne $expectedHash) {
+        throw "$setup does not match the SHA-256 checksum of this release and was not started."
     }
 
     Write-Host 'Installing Claude Audio Ducker. Windows may prompt if the .NET Desktop Runtime is missing.'
