@@ -5,7 +5,7 @@
     <!-- Release only: mapping the source paths gets in the way of local debugging. -->
     <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release'">true</ContinuousIntegrationBuild>
     <!-- The release workflow takes the version from its tag (vX.Y.Z); the updater compares against it. -->
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Version Condition="'$(GITHUB_REF_TYPE)' == 'tag' And $(GITHUB_REF_NAME.StartsWith('v'))">$(GITHUB_REF_NAME.Substring(1))</Version>
   </PropertyGroup>
 </Project>
