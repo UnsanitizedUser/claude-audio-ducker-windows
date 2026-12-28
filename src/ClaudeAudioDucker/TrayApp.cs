@@ -108,9 +108,8 @@ internal sealed class TrayApp : ApplicationContext
             await Updater.InstallAsync(tag);
             ExitThread();
         }
-        catch (Exception error) when (error is HttpRequestException or TaskCanceledException or JsonException
-            or KeyNotFoundException or IOException or UnauthorizedAccessException or InvalidDataException
-            or CryptographicException or InvalidOperationException or Sigstore.VerificationException or System.ComponentModel.Win32Exception)
+        // Every failure ends the same way, including errors the Sigstore and TUF libraries do not document.
+        catch (Exception error)
         {
             ShowError("The update was not installed.", error);
         }
