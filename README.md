@@ -20,7 +20,7 @@ The app sits in the notification area next to the clock. Right-click its icon to
 
 - switch on the beta option to also lower the volume while Claude reads aloud
 - change how much the volume is lowered
-- start it with Windows
+- start it with Windows (under **Settings**)
 - exit it
 
 To update, choose **About > Check for updates** in the menu. The app also checks GitHub once a day, which you can

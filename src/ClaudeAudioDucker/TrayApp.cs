@@ -23,25 +23,22 @@ internal sealed class TrayApp : ApplicationContext
         var status = new ToolStripMenuItem { Enabled = false };
         var active = new ToolStripMenuItem("Automatic volume reduction");
         var settings = new ToolStripMenuItem("Settings ...");
-        var startup = new ToolStripMenuItem("Start with Windows");
         var about = new ToolStripMenuItem("About ...");
         var exit = new ToolStripMenuItem("Exit");
 
         monitor = new AudioMonitor(options);
         active.Click += (_, _) => Save(options with { Enabled = !options.Enabled });
         settings.Click += (_, _) => OpenSettings();
-        startup.Click += (_, _) => ChangeStartup();
         about.Click += async (_, _) => await ShowAboutAsync();
         exit.Click += (_, _) => ExitThread();
         menu.Opening += (_, _) =>
         {
             status.Text = monitor.Status;
             active.Checked = options.Enabled;
-            startup.Checked = ReadStartup();
         };
         update.Click += async (_, _) => await UpdateAsync();
-        menu.Items.AddRange([status, new ToolStripSeparator(), active, settings, startup, update, about,
-            new ToolStripSeparator(), exit]);
+        menu.Items.AddRange([status, new ToolStripSeparator(), active, settings, new ToolStripSeparator(), update, about,
+            exit]);
 
         tray = new NotifyIcon
         {
@@ -188,9 +185,9 @@ internal sealed class TrayApp : ApplicationContext
         }
     }
 
-    private static void ChangeStartup()
+    private static void ChangeStartup(bool enabled)
     {
-        try { Preferences.SetStartWithWindows(!Preferences.StartsWithWindows()); }
+        try { Preferences.SetStartWithWindows(enabled); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or SecurityException)
         {
             ShowError("Could not change the Windows startup setting.", error);
@@ -199,9 +196,14 @@ internal sealed class TrayApp : ApplicationContext
 
     private void OpenSettings()
     {
-        using var dialog = new SettingsDialog(options);
-        if (dialog.ShowDialog() == DialogResult.OK)
-            Save(dialog.Selection);
+        bool startup = ReadStartup();
+        using var dialog = new SettingsDialog(options, startup);
+        if (dialog.ShowDialog() != DialogResult.OK)
+            return;
+
+        Save(dialog.Selection);
+        if (dialog.StartWithWindows != startup)
+            ChangeStartup(dialog.StartWithWindows);
     }
 
     private void Save(Options selection)
