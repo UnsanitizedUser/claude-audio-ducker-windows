@@ -11,5 +11,6 @@
   <ItemGroup>
     <!-- Also embedded so the tray can pick the size that matches the taskbar. -->
     <EmbeddedResource Include="duck.ico" LogicalName="duck.ico" />
+    <PackageReference Include="Sigstore" Version="1.2.0" />
   </ItemGroup>
 </Project>

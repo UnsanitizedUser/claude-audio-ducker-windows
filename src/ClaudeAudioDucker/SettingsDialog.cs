@@ -4,6 +4,7 @@ internal sealed class SettingsDialog : Form
 {
     private readonly Options original;
     private readonly CheckBox speech;
+    private readonly CheckBox updates;
     private readonly NumericUpDown reduction;
     private readonly NumericUpDown maximumVolume;
     private readonly NumericUpDown fade;
@@ -22,6 +23,8 @@ internal sealed class SettingsDialog : Form
 
         speech = new CheckBox { Text = "BETA: Lower volume while Claude &speaks (read aloud)", AutoSize = true,
             Checked = options.DuckForSpeech };
+        updates = new CheckBox { Text = "Check GitHub for &updates automatically", AutoSize = true,
+            Checked = options.CheckForUpdates };
         reduction = new NumericUpDown { Maximum = 100, Increment = 5, Value = options.Reduction, Width = 90,
             AccessibleName = "Volume reduction in percent" };
         maximumVolume = new NumericUpDown { Maximum = 100, Increment = 5, Value = options.MaximumVolume,
@@ -51,7 +54,9 @@ internal sealed class SettingsDialog : Form
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
         var buttons = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Right, WrapContents = false };
         buttons.Controls.AddRange([ok, cancel]);
-        content.Controls.Add(buttons, 0, 5);
+        content.Controls.Add(updates, 0, 5);
+        content.SetColumnSpan(updates, 2);
+        content.Controls.Add(buttons, 0, 6);
         content.SetColumnSpan(buttons, 2);
         Controls.Add(content);
 
@@ -62,6 +67,7 @@ internal sealed class SettingsDialog : Form
     public Options Selection => original with
     {
         DuckForSpeech = speech.Checked,
+        CheckForUpdates = updates.Checked,
         Reduction = (int)reduction.Value,
         MaximumVolume = (int)maximumVolume.Value,
         FadeMilliseconds = (int)fade.Value

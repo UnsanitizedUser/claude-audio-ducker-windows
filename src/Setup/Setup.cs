@@ -18,6 +18,8 @@ internal static class Setup
 {
     internal const string Product = "Claude Audio Ducker";
     private const string AppFile = "ClaudeAudioDucker.exe";
+    // Held by the running app (see its Program.cs).
+    private const string AppMutex = @"Local\ClaudeAudioDucker.7B55E51A";
     private const string RuntimeFeed = "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json";
 
     [STAThread]
@@ -26,7 +28,9 @@ internal static class Setup
         bool quiet = args.Contains("--quiet");
         bool launch = !args.Contains("--no-launch");
         bool uninstall = args.Contains("--uninstall");
-        if (args.Any(arg => arg != "--quiet" && arg != "--no-launch" && arg != "--uninstall"))
+        // Started by the running app, which exits right afterwards.
+        bool update = args.Contains("--update");
+        if (args.Any(arg => arg != "--quiet" && arg != "--no-launch" && arg != "--uninstall" && arg != "--update"))
             return 2;
 
         try
@@ -39,6 +43,8 @@ internal static class Setup
 
                 try
                 {
+                    if (update)
+                        WaitForAppExit();
                     if (uninstall)
                         removeSelf = Uninstall(InstallDirectory(), quiet);
                     else if (quiet)
@@ -58,7 +64,24 @@ internal static class Setup
                 Console.Error.WriteLine(error.Message);
             else
                 MessageBox.Show(error.Message, Product + " Setup", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            // The app has exited for this update, so bring back the installed one.
+            string installed = Path.Combine(InstallDirectory(), AppFile);
+            if (update && File.Exists(installed))
+                Process.Start(new ProcessStartInfo(installed) { UseShellExecute = true });
             return 1;
+        }
+    }
+
+    private static void WaitForAppExit()
+    {
+        var waited = Stopwatch.StartNew();
+        Mutex app;
+        while (Mutex.TryOpenExisting(AppMutex, out app))
+        {
+            app.Dispose();
+            if (waited.Elapsed > TimeSpan.FromSeconds(30))
+                throw new InvalidOperationException("Claude Audio Ducker did not exit. Exit it from the system tray and run setup again.");
+            Thread.Sleep(200);
         }
     }
 
