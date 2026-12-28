@@ -35,7 +35,7 @@ internal sealed class TrayApp : ApplicationContext
 
         tray = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = new Icon(typeof(TrayApp).Assembly.GetManifestResourceStream("duck.ico")!, SystemInformation.SmallIconSize),
             Text = "Claude Audio Ducker",
             ContextMenuStrip = menu,
             Visible = true

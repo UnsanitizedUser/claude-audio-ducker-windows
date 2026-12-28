@@ -6,5 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>ClaudeAudioDucker</AssemblyName>
+    <ApplicationIcon>duck.ico</ApplicationIcon>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Also embedded so the tray can pick the size that matches the taskbar. -->
+    <EmbeddedResource Include="duck.ico" LogicalName="duck.ico" />
+  </ItemGroup>
 </Project>
